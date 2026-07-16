@@ -41,6 +41,13 @@ FINDINGS.md          per-vulnerability writeup
 
 ## Common commands
 
+The `Makefile` is the canonical command interface — keep it working and keep new
+commands wired through it (a human runs `make` to see everything). The key
+targets: `make up`/`down` (local livekit-server), `make vulnerable`, `make
+secure`, `make agent`, `make frontend`, `make build`, `make tokenlint`, `make
+fixtures`, `make exploit-vulnerable`/`exploit-secure`, `make audit`, `make
+test`. Underlying commands they wrap:
+
 ```bash
 docker compose up -d            # local livekit-server (dev key: devkey / secret)
 go build ./...                  # compile servers, tokenlint, exploits
@@ -52,6 +59,11 @@ python -m venv .venv && . .venv/bin/activate && pip install -r agent/requirement
 ```
 
 Exit codes for `tokenlint`: `0` clean, `1` findings present, `2` malformed token.
+
+`README.md` carries the human-facing docs: the findings table, numbered
+build/run/test steps, and the make-target reference. When you add or rename a
+command, update both the `Makefile` and the README's numbered steps so they stay
+in lockstep.
 
 ## LiveKit — follow the docs, don't guess
 

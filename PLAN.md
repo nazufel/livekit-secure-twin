@@ -61,6 +61,7 @@ a local LiveKit server.
 ```
 livekit-secure-twin/
   README.md            FINDINGS.md            LICENSE (MIT)
+  Makefile             # canonical command interface (make vulnerable/secure/audit)
   .gitignore           .env.example           .gitleaks.toml
   docker-compose.yml   livekit.yaml           # local livekit-server (dev creds)
   .github/workflows/ci.yml
@@ -177,10 +178,19 @@ lands in the token layer, which is the story.
    - `build`: compile Go servers + linter + `exploits/`; `pip install` the agent
      to catch import breakage.
 
-9. **README final pass**: one-paragraph pitch, findings table, run instructions
-   for both variants (local `docker compose up` for `livekit-server`; `.env` from
-   `.env.example`, never committed), prominent "vulnerable/ is intentionally
-   insecure — do not deploy" banner, links to `FINDINGS.md` and `tokenlint/`.
+9. **`Makefile` + README final pass.** The `Makefile` is the canonical command
+   interface (self-documenting `make help`): `make up/down`, `make vulnerable`,
+   `make secure`, `make agent`, `make frontend`, `make build`, `make tokenlint`,
+   `make fixtures`, `make exploit-vulnerable`/`exploit-secure`, `make audit`
+   (linter over fixtures + govulncheck + pip-audit + gitleaks, mirrors CI), `make
+   test`. Defaults target the local dev creds so `make vulnerable` works out of
+   the box. README carries: one-paragraph pitch, findings table, a prominent
+   "vulnerable/ is intentionally insecure — do not deploy" banner, **numbered
+   1-2-3-4 build/run/test steps** driven by the make targets, a make-target
+   reference, repo layout, and links to `FINDINGS.md` and `tokenlint/`. Keep the
+   Makefile and the README's numbered steps in lockstep. (Both scaffolded early —
+   Makefile and README already exist in the repo — and finalized here once all
+   paths are real.)
 
 ## Guardrails (from spec §10)
 
