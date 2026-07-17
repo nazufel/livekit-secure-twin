@@ -1,0 +1,25 @@
+# gitleaks config for livekit-secure-twin.
+#
+# The repo deliberately contains dev/test credentials (the public devkey/secret
+# pair and JWT fixtures signed with a documented fake secret). They are NOT real
+# secrets, so they are allowlisted here. Everything else is scanned with the
+# default ruleset so a real leak still fails CI.
+title = "livekit-secure-twin"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented dev/test credentials — not real secrets."
+# The literal dev secret value and key used by the local server.
+regexes = [
+  '''\bdevkey\b''',
+]
+# Files that intentionally hold fake/dev credentials or fixture tokens.
+paths = [
+  '''\.env\.example''',
+  '''livekit\.yaml''',
+  '''docker-compose\.yml''',
+  '''tokenlint/fixtures/.*''',
+  '''tokenlint/gen/.*''',
+]

@@ -62,6 +62,10 @@ agent: ## Run the shared voice agent (needs the Python venv installed)
 
 .PHONY: frontend
 frontend: ## Run the frontend dev server (points at TOKEN_SERVER_URL)
+	@if [ ! -f frontend/package.json ]; then \
+		echo "No frontend app yet — see frontend/README.md to add the LiveKit React starter."; \
+		exit 1; \
+	fi
 	cd frontend && npm install && npm run dev
 
 ## ----- Build -----

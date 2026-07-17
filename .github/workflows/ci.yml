@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./...
+      - name: tokenlint fixtures — assert exit codes
+        run: |
+          go build -o bin/tokenlint ./tokenlint
+          check() {
+            ./bin/tokenlint --file "$1" >/dev/null 2>&1; ec=$?
+            if [ "$ec" != "$2" ]; then echo "FAIL $1: exit $ec, want $2"; exit 1; fi
+            echo "ok $1 (exit $ec)"
+          }
+          check tokenlint/fixtures/clean.jwt 0
+          for f in over-broad wildcard-publish sip long-expiry no-expiry missing-room; do
+            check tokenlint/fixtures/$f.jwt 1
+          done
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+
+  exploits:
+    runs-on: ubuntu-latest
+    env:
+      LIVEKIT_URL: ws://localhost:7880
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: run exploit suite against both servers
+        run: |
+          TOKEN_SERVER_PORT=8081 go run ./vulnerable/server &
+          TOKEN_SERVER_PORT=8082 go run ./hardened/server &
+          for i in $(seq 1 30); do curl -s -o /dev/null "http://localhost:8081/config" && break; sleep 1; done
+          for i in $(seq 1 30); do curl -s -o /dev/null "http://localhost:8082/token" && break; sleep 1; done
+          go run ./exploits -target http://localhost:8081 -expect vulnerable
+          go run ./exploits -target http://localhost:8082 -expect hardened
+
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install agent + syntax check
+        run: |
+          pip install -r agent/requirements.txt
+          python -m py_compile agent/__main__.py
+      - name: pip-audit
+        continue-on-error: true # report upstream advisories without failing main
+        run: |
+          pip install pip-audit
+          pip-audit -r agent/requirements.txt

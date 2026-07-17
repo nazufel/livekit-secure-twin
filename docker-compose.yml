@@ -1,0 +1,14 @@
+# Local livekit-server for the demo. Reads livekit.yaml, which defines the public
+# dev credentials (devkey / secret) — these are NOT real secrets. Start with
+# `make up`, stop with `make down`.
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --config /etc/livekit/livekit.yaml
+    ports:
+      - "7880:7880"                     # signaling (WebSocket)
+      - "7881:7881"                     # RTC over TCP
+      - "50000-50100:50000-50100/udp"   # RTC media
+    volumes:
+      - ./livekit.yaml:/etc/livekit/livekit.yaml:ro

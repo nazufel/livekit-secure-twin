@@ -1,0 +1,4 @@
+# Minimal LiveKit agent deps. Pinned loosely to the 1.x line; no AI-provider
+# packages are needed because the demo agent only subscribes to audio.
+livekit>=1.0,<2
+livekit-api>=1.0,<2

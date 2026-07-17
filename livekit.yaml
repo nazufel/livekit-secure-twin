@@ -1,0 +1,17 @@
+# Local development config for livekit-server.
+#
+# The api_key: api_secret pair below is the well-known LiveKit public dev pair.
+# It is NOT a real secret — it exists so anyone can clone and run this demo. The
+# hardened token server reads the same key/secret from the environment; the point
+# of the project is what the *token grants* look like, not the key material.
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: false
+keys:
+  # api_key: api_secret
+  devkey: secret
+logging:
+  level: info

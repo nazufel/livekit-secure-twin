@@ -45,7 +45,7 @@ vulnerable ↔ hardened difference lives in the token layer.
 
 ## Prerequisites
 
-- **Go** 1.22+
+- **Go** 1.26+
 - **Docker** (runs a local `livekit-server`; no LiveKit Cloud account needed)
 - **Python** 3.10+ (for the agent) and **Node.js** 18+ (for the frontend)
 - Optional, for the full audit: `govulncheck`, `gitleaks`, `pip-audit`
